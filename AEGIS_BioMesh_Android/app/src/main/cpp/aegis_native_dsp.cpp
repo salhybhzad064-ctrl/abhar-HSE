@@ -22,7 +22,7 @@ void fft(std::vector<std::complex<double>>& x) {
 
     for (size_t i = 0; i < k; i++) {
         double ur = 2 * M_PI * (double)i / (double)n;
-        std::complex<double> w(cos(ur), -sin(ur)) * odd[i];
+        std::complex<double> w = std::complex<double>(cos(u), -sin(u)) * odd[i];
         x[i] = even[i] + w;
         x[i + k] = even[i] - w;
     }
