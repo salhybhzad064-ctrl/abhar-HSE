@@ -14,9 +14,8 @@ class BioKineticSensorManager(context: Context) : SensorEventListener {
 
     private val sensorManager = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
     private val accelerometer = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
-    private val nativeDSP = NativeDSP()
 
-    private val _quantumRisk = MutableStateFlow(0f)
+    private val _quantumRisk = MutableStateFlow(12f)
     val quantumRisk: StateFlow<Float> = _quantumRisk
 
     private val _isFallDetected = MutableStateFlow(false)
@@ -42,21 +41,20 @@ class BioKineticSensorManager(context: Context) : SensorEventListener {
             val az = it.values[2]
             val magnitude = sqrt((ax * ax + ay * ay + az * az).toDouble()).toFloat()
 
-            // تشخیص سقوط آزاد (Free-Fall: شتاب کل نزدیک به صفر)
+            // تشخیص سقوط آزاد (Free-Fall)
             if (magnitude < 2.0f) {
                 _isFallDetected.value = true
             }
 
-            // پر کردن بافر برای پردازش فرکانسی در C++ NDK
+            // پر کردن بافر برای پردازش فرکانسی در کتابخانه نِیتیو C++
             buffer[bufferIndex] = magnitude
             bufferIndex = (bufferIndex + 1) % 256
 
             if (bufferIndex == 0) {
-                // ارسال به کتابخانه C++ و تبدیل FFT
-                val spectrum = nativeDSP.processTremorFFT(buffer)
+                // فراخوانی مستقیم بدون پرانتز NativeDSP()
+                val spectrum = NativeDSP.processTremorFFT(buffer)
                 val peakTremor = spectrum.maxOrNull() ?: 0f
 
-                // محاسبه ریسک زنده HSE بر مبنای شدت لرزش و شتاب
                 val calculatedRisk = (peakTremor * 10f + (magnitude - 9.8f).coerceAtLeast(0f) * 5f)
                     .coerceIn(5f, 98f)
                 _quantumRisk.value = calculatedRisk
