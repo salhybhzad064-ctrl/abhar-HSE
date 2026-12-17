@@ -18,7 +18,7 @@ fun MicroclimateCfdScreen() {
                 drawLine(
                     color = Color.Yellow,
                     start = Offset(x.toFloat(), y.toFloat()),
-                    end = Offset(x + 20, y + 10),
+                    end = Offset(x.toFloat() + 20f, y.toFloat() + 10f),
                     strokeWidth = 2f
                 )
             }
