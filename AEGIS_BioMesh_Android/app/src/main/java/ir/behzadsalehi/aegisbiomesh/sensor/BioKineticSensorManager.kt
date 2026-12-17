@@ -26,7 +26,12 @@ class BioKineticSensorManager(context: Context) : SensorEventListener {
 
     fun startListening() {
         accelerometer?.let {
-            sensorManager.registerListener(this, it, SensorManager.SENSOR_DELAY_FASTEST)
+                    sensorManager.registerListener(
+            this,
+            accelerometer,
+            SensorManager.SENSOR_DELAY_GAME
+        )
+
         }
     }
 
