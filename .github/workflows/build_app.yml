@@ -2,7 +2,7 @@ name: Build AEGIS-BioMesh APK
 
 on:
   push:
-    branches: [ "main", "master" ]
+    branches: [main, master]
   workflow_dispatch:
 
 jobs:
@@ -17,26 +17,30 @@ jobs:
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
-          distribution: 'temurin'
-          java-version: '17'
-          cache: 'gradle'
+          distribution: temurin
+          java-version: "17"
 
-      - name: Grant execute permission for gradlew
-        run: chmod +x gradlew || true
+      - name: Show repository files
+        run: |
+          echo "Repository root:"
+          ls -la
+          echo "Candidate Gradle projects:"
+          find . -maxdepth 4 \( -name settings.gradle -o -name settings.gradle.kts \)
 
-      - name: Build with Gradle
+      - name: Build Android APK
+        working-directory: AEGIS_BioMesh_Android
         run: |
           if [ -f "./gradlew" ]; then
+            chmod +x ./gradlew
             ./gradlew assembleDebug --stacktrace
-          elif [ -f "./app/gradlew" ]; then
-            cd app && ./gradlew assembleDebug --stacktrace
           else
             gradle assembleDebug --stacktrace
           fi
 
-      - name: Upload Built APK
+      - name: Upload APK
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: AEGIS-BioMesh-Debug-APK
-          path: "**/build/outputs/apk/debug/*.apk"
-          if-no-files-found: warn
+          path: AEGIS_BioMesh_Android/**/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
