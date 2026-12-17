@@ -65,7 +65,7 @@ fun AegisMainApp() {
     var inCrisisMode by remember { mutableStateOf(false) }
 
     if (inCrisisMode) {
-        CrisisModeScreen(onDismiss = { inCrisisMode = false })
+        CrisisModeScreen()
     } else {
         Scaffold(
             bottomBar = {
