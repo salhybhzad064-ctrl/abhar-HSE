@@ -20,22 +20,15 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Show repository files
-        run: |
-          echo "Repository root:"
-          ls -la
-          echo "Candidate Gradle projects:"
-          find . -maxdepth 4 \( -name settings.gradle -o -name settings.gradle.kts \)
+      - name: Setup Gradle 8.2
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: "8.2"
 
       - name: Build Android APK
         working-directory: AEGIS_BioMesh_Android
         run: |
-          if [ -f "./gradlew" ]; then
-            chmod +x ./gradlew
-            ./gradlew assembleDebug --stacktrace
-          else
-            gradle assembleDebug --stacktrace
-          fi
+          gradle assembleDebug --stacktrace
 
       - name: Upload APK
         if: success()
